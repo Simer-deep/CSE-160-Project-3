@@ -14,7 +14,7 @@ implementation {
              socket->state == FIN_WAIT_1 || socket->state == FIN_WAIT_2);
     }
 
-    uint8_t receiveWindow(socket_store_t* socket) {
+    uint8_t receiveWindow(socket_store_t* socket) { //1
         if(socket == NULL || !socket->inUse ||
             socket->receiveUsed > SOCKET_BUFFER_SIZE) {
             return 0;
@@ -54,7 +54,7 @@ implementation {
         return result;
     }
 
-    error_t sendData(socket_store_t* socket, uint16_t offset, uint8_t length) {
+    error_t sendData(socket_store_t* socket, uint16_t offset, uint8_t length) { //4
         uint8_t data[TRANSPORT_MAX_DATA_SIZE];
         uint8_t i;
 
@@ -76,7 +76,7 @@ implementation {
     }
 
     command void TransportStream.initialize(socket_store_t* socket,
-        uint16_t sendSequence, uint16_t receiveSequence, uint8_t peerWindow) {
+        uint16_t sendSequence, uint16_t receiveSequence, uint8_t peerWindow) { //2
         if(socket == NULL) {
             return;
         }
@@ -107,7 +107,7 @@ implementation {
         socket->stallDeadline = 0;
     }
 
-    command uint16_t TransportStream.write(socket_store_t* socket,
+    command uint16_t TransportStream.write(socket_store_t* socket, //3
         uint8_t* buffer, uint16_t length) {
         uint16_t count;
         uint16_t i;
@@ -185,7 +185,7 @@ implementation {
         return count;
     }
 
-    command error_t TransportStream.onData(socket_store_t* socket,
+    command error_t TransportStream.onData(socket_store_t* socket, //important
         uint16_t sequence, uint8_t* data, uint8_t length) {
         uint8_t i;
         error_t result = FAIL;
@@ -236,7 +236,7 @@ implementation {
         return result;
     }
 
-    command error_t TransportStream.onAck(socket_store_t* socket,
+    command error_t TransportStream.onAck(socket_store_t* socket, //last important
         uint16_t acknowledgement, uint8_t window) {
         uint16_t acknowledged;
         uint16_t outstanding;
@@ -306,7 +306,7 @@ implementation {
         return receiveWindow(socket);
     }
 
-    command error_t TransportStream.onTick(socket_store_t* socket,
+    command error_t TransportStream.onTick(socket_store_t* socket, //5
         uint32_t now) {
         uint16_t outstanding;
         uint16_t limit;
@@ -346,7 +346,7 @@ implementation {
             return FAIL;
         }
 
-        outstanding = (uint16_t)(socket->sendNext - socket->sendUnacked);
+        outstanding = (uint16_t)(socket->sendNext - socket->sendUnacked); //super important 
 
         if(outstanding > socket->sendUsed ||
             socket->sendUsed > SOCKET_BUFFER_SIZE) {
@@ -365,7 +365,7 @@ implementation {
             return FAIL;
         }
 
-        if(socket->peerWindow == 0) {
+        if(socket->peerWindow == 0) { //ultra important 
             socket->stallDeadline = 0;
             return SUCCESS;
         }
@@ -384,7 +384,7 @@ implementation {
             limit = socket->peerWindow;
         }
 
-        if(outstanding > 0 && !socket->retransmitting) {
+        if(outstanding > 0 && !socket->retransmitting) { //this is where the retransmission logic starts, if there is outstanding data and we are not already retransmitting
             if(socket->dataDeadline == 0) {
                 socket->dataDeadline = now + TRANSPORT_RTO_MS;
 
@@ -447,7 +447,7 @@ implementation {
             return SUCCESS;
         }
 
-        for(sent = 0; sent < 2 && outstanding < limit &&
+        for(sent = 0; sent < 2 && outstanding < limit && //super duper important
             outstanding < socket->sendUsed; sent++) {
 
             length = socket->sendUsed - outstanding;
